@@ -56,11 +56,13 @@ export class FeedbackMock {
 /**
  * Third-party hosts (fonts, poster CDNs, analytics) are cut off in UI tests:
  * a slow CDN must not fail a test about our own UI, and CI must not depend on it.
+ * Only http(s) requests are checked: WebKit also routes the app's own blob: URLs
+ * (the upload preview), whose `host` is empty, and aborting them breaks the upload.
  */
 export async function blockThirdParty(page: Page, baseURL: string): Promise<void> {
   const ownHost = new URL(baseURL).host;
   await page.route(
-    (url) => url.host !== ownHost,
+    (url) => url.protocol.startsWith("http") && url.host !== ownHost,
     (route) => route.abort(),
   );
 }
