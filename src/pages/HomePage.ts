@@ -20,7 +20,7 @@ export class HomePage {
     this.liveCameraTab = page.getByRole("button", { name: /Live Camera/ });
     this.hintInput = page.getByPlaceholder(/hint|подсказ/i);
     this.errorMessage = page.getByText(
-      /high traffic|inappropriate content|Too many searches|Couldn't verify|Recognition error/,
+      /Search is busy|temporarily unavailable|inappropriate content|Too many searches|Couldn't verify|Recognition error/,
     );
     this.trendingHeading = page.getByRole("heading", { name: /Trending|В тренде|У трэндзе/ });
     this.quizCard = page.locator("#home-quiz-card");

@@ -72,7 +72,23 @@ export const results = {
 
 /** Error bodies exactly as the server sends them; the app maps `code` to a translated message. */
 export const errors = {
-  aiOverloaded: { status: 503, body: { error: "The AI model is overloaded.", code: "ai_overloaded" } },
+  /** Google's side is overloaded: worth retrying in seconds. */
+  aiOverloaded: {
+    status: 503,
+    body: {
+      error: "AI service is experiencing high traffic. Please try again in a few seconds.",
+      code: "ai_overloaded",
+    },
+  },
+  /** Our own Gemini quota ran out (same code, `reason: "quota"`): retrying in seconds won't help. */
+  aiQuotaExhausted: {
+    status: 503,
+    body: {
+      error: "AI service is experiencing high traffic. Please try again in a few seconds.",
+      code: "ai_overloaded",
+      reason: "quota",
+    },
+  },
   unsafeContent: {
     status: 400,
     body: {
