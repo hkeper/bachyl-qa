@@ -20,8 +20,8 @@ export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 7_000 },
   reporter: isCI
-    ? [["list"], ["html", { open: "never" }], ["github"], ["junit", { outputFile: "test-results/junit.xml" }]]
-    : [["list"], ["html", { open: "never" }]],
+    ? [["list"], ["html", { open: "never" }], ["github"], ["junit", { outputFile: "test-results/junit.xml" }], ["allure-playwright", { resultsDir: "allure-results" }]]
+    : [["list"], ["html", { open: "never" }], ["allure-playwright", { resultsDir: "allure-results" }]], 
   use: {
     baseURL,
     trace: "retain-on-failure",
