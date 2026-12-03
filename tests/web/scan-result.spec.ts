@@ -110,7 +110,13 @@ test.describe("Scan → result", () => {
 
   test.describe("errors stay on the home screen with a readable message", () => {
     const cases = [
-      { name: "AI overloaded (503)", error: errors.aiOverloaded, message: /high traffic/ },
+      // The app shows its own translated text, not the server's `error` string.
+      { name: "AI overloaded (503)", error: errors.aiOverloaded, message: /Search is busy right now/ },
+      {
+        name: "AI quota exhausted (503, reason: quota)",
+        error: errors.aiQuotaExhausted,
+        message: /Search is temporarily unavailable/,
+      },
       {
         name: "unsafe image (400)",
         error: errors.unsafeContent,
