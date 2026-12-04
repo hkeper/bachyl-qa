@@ -1,5 +1,7 @@
 # Bachyl QA
 
+[![Regression](https://github.com/hkeper/bachyl-qa/actions/workflows/regression.yml/badge.svg)](https://github.com/hkeper/bachyl-qa/actions/workflows/regression.yml)
+[![Allure report](https://img.shields.io/badge/report-Allure-orange)](https://hkeper.github.io/bachyl-qa/)
 [![PR checks](https://github.com/hkeper/bachyl-qa/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/hkeper/bachyl-qa/actions/workflows/pr-checks.yml)
 
 Test management and automated tests for **[Bachyl](https://play.google.com/store/apps/details?id=com.bachyl.app)**, an Android and web app that identifies a movie, series or anime from a single frame with AI.
