@@ -49,3 +49,43 @@ jobs:
           name: playwright-report-${{ matrix.project }}
           path: playwright-report/
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: allure-results-${{ matrix.project }}
+          path: allure-results/
+          retention-days: 7
+  report:
+    needs: regression
+    if: ${{ !cancelled() && vars.BACHYL_IMAGE != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+      - name: Bring the history of the last published report
+        run: |
+          mkdir -p allure-results/history
+          for f in history.json history-trend.json duration-trend.json retry-trend.json categories-trend.json; do
+            curl -fsS "https://hkeper.github.io/bachyl-qa/history/$f" -o "allure-results/history/$f" || true
+          done
+      - name: Build the Allure report
+        run: npx -y allure-commandline@2.46.2 generate allure-results --clean -o allure-report
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+      - id: deploy
+        uses: actions/deploy-pages@v4
