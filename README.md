@@ -8,6 +8,14 @@ Test management and automated tests for **[Bachyl](https://play.google.com/store
 
 The app's code is private; this repository is public and shows how its quality is planned, tested and tracked.
 
+## Highlights
+
+- **114 automated tests** (71 API, 31 web UI, 12 unit), 207 runs per regression: web tests run in Chromium, Firefox, WebKit and a Pixel 7 viewport.
+- **End-to-end CI across two repositories:** a new build of the private app publishes a Docker image and triggers the full regression here.
+- **[Allure report](https://hkeper.github.io/bachyl-qa/)** with trends and history, published to GitHub Pages after every run.
+- **Real bugs found:** [issues labelled `type: bug`](https://github.com/hkeper/bachyl-qa/issues?q=label%3A%22type%3A+bug%22), including API routing, input validation and accessibility.
+- **AI quality** measured separately from functional tests: top-1/top-3 accuracy, confident-error rate, latency.
+
 ## What's here
 
 |                   |                                                                                                                                                             |
@@ -31,7 +39,7 @@ The app's code is private; this repository is public and shows how its quality i
 
 ## Stack
 
-TypeScript (strict) · Playwright · Zod · axe-core · ESLint (typescript-eslint strict + eslint-plugin-playwright) · Prettier · GitHub Actions
+TypeScript (strict) · Playwright · Zod · axe-core · Allure · ESLint (typescript-eslint strict + eslint-plugin-playwright) · Prettier · GitHub Actions
 
 ```
 docs/              strategy, risks, plan, test cases, AI quality
@@ -68,11 +76,13 @@ Tags: `@smoke`, `@regression`, `@negative`, `@security`, `@monetization`, `@i18n
 
 ## CI
 
-| Workflow         | When                                               | What                                                                   |
-| ---------------- | -------------------------------------------------- | ---------------------------------------------------------------------- |
-| `pr-checks.yml`  | every PR and push to `main`                        | format, lint, types, unit tests; API + web smoke against the app image |
-| `regression.yml` | a new app build (`repository_dispatch`) or by hand | full suite, 5 projects in parallel                                     |
-| `repo-setup.yml` | change to labels / milestones                      | syncs labels and sprint milestones                                     |
+| Workflow         | When                                               | What                                                                                     |
+| ---------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `pr-checks.yml`  | every PR and push to `main`                        | format, lint, types, unit tests; API + web smoke against the app image                   |
+| `regression.yml` | a new app build (`repository_dispatch`) or by hand | full suite, 5 projects in parallel; Allure report with history published to GitHub Pages |
+| `repo-setup.yml` | change to labels / milestones                      | syncs labels and sprint milestones                                                       |
+
+`app build (private repo)` → `image in GHCR` → `repository_dispatch` → `regression.yml` (5 projects) → `Allure report on Pages`
 
 **CI and the private app.** The browser and API jobs start the app from a private image in GitHub Container Registry, in demo mode. They run once the repository variable `BACHYL_IMAGE` and the secret `GHCR_TOKEN` (a token with `read:packages` only) are set; until then only the static checks run.
 
