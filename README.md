@@ -82,6 +82,8 @@ Tags: `@smoke`, `@regression`, `@negative`, `@security`, `@monetization`, `@i18n
 | `regression.yml` | a new app build (`repository_dispatch`) or by hand | full suite, 5 projects in parallel; Allure report with history published to GitHub Pages |
 | `repo-setup.yml` | change to labels / milestones                      | syncs labels and sprint milestones                                                       |
 
+`app build (private repo)` → `image in GHCR` → `repository_dispatch` → `regression.yml` (5 projects) → `Allure report on Pages`
+
 **CI and the private app.** The browser and API jobs start the app from a private image in GitHub Container Registry, in demo mode. They run once the repository variable `BACHYL_IMAGE` and the secret `GHCR_TOKEN` (a token with `read:packages` only) are set; until then only the static checks run.
 
 ## Project management
