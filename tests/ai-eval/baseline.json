@@ -1,0 +1,44 @@
+{
+  "mode": "standard",
+  "startedAt": "2026-12-25T20:54:22.548Z",
+  "finishedAt": "2026-12-25T20:57:10.682Z",
+  "frames": 40,
+  "errors": 0,
+  "total": 40,
+  "top1": 0.925,
+  "top3": 0.925,
+  "confidentErrorRate": 0.025,
+  "expectedCalibrationError": 0.03499999999999989,
+  "latency": {
+    "p50": 7352,
+    "p95": 11825
+  },
+  "byType": {
+    "movie": {
+      "total": 14,
+      "top1": 0.9285714285714286
+    },
+    "series": {
+      "total": 12,
+      "top1": 0.9166666666666666
+    },
+    "anime": {
+      "total": 14,
+      "top1": 0.9285714285714286
+    }
+  },
+  "byDifficulty": {
+    "easy": {
+      "total": 9,
+      "top1": 1
+    },
+    "medium": {
+      "total": 17,
+      "top1": 0.9411764705882353
+    },
+    "hard": {
+      "total": 14,
+      "top1": 0.8571428571428571
+    }
+  }
+}
