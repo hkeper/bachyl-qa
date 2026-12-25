@@ -9,3 +9,4 @@ playwright/.cache/
 allure-results/
 allure-report/
 .DS_Store
+eval-out/
