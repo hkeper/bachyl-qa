@@ -1,0 +1,92 @@
+name: AI eval
+
+# Recognition accuracy on the private dataset (docs/ai-quality.md).
+# Weekly, not nightly: every frame is a paid scan (about $1-2 a run).
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Search mode to measure
+        type: choice
+        options: [standard, deep, pro]
+        default: standard
+      limit:
+        description: Only the first N frames (empty = all)
+        required: false
+
+permissions:
+  contents: read
+  packages: read
+  issues: write
+
+concurrency:
+  group: ai-eval
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    if: vars.BACHYL_IMAGE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      BASE_URL: http://localhost:3000
+      EVAL_MODE: ${{ inputs.mode || 'standard' }}
+      EVAL_LIMIT: ${{ inputs.limit }}
+    steps:
+      - uses: actions/checkout@v4
+      # The frames are copyrighted: they come from a private repository and
+      # live only on this runner, never in an artifact or in this repository.
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/bachyl-eval-data
+          token: ${{ secrets.EVAL_DATA_TOKEN }}
+          path: eval-data
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Start the app with the evaluation keys
+        env:
+          GEMINI_API_KEY: ${{ secrets.EVAL_GEMINI_API_KEY }}
+          EVAL_KEY: ${{ secrets.EVAL_KEY }}
+          CLOUD_VISION_API_KEY: ${{ secrets.EVAL_CLOUD_VISION_API_KEY }}
+          TRAKT_CLIENT_ID: ${{ secrets.EVAL_TRAKT_CLIENT_ID }}
+          TRACE_MOE_API_KEY: ${{ secrets.EVAL_TRACE_MOE_API_KEY }}
+        run: |
+          echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
+          # IDENTIFY_REQUIRE_AUTH: a wrong EVAL_KEY gets 401 instead of a silent anonymous scan.
+          docker run -d --name bachyl -p 3000:8080 -e PORT=8080 -e IDENTIFY_REQUIRE_AUTH=true \
+            -e GEMINI_API_KEY -e EVAL_KEY -e CLOUD_VISION_API_KEY -e TRAKT_CLIENT_ID -e TRACE_MOE_API_KEY \
+            "${{ vars.BACHYL_IMAGE }}"
+          for i in $(seq 1 30); do curl -fs "$BASE_URL/api/health" > /dev/null && exit 0; sleep 2; done
+          docker logs bachyl; exit 1
+      - name: Scan the dataset
+        env:
+          EVAL_DATASET_DIR: eval-data
+          EVAL_KEY: ${{ secrets.EVAL_KEY }}
+        run: npm run eval
+      - name: Compare with the baseline
+        id: compare
+        if: inputs.limit == ''
+        run: npm run eval:compare
+      - name: Open an issue on a regression
+        if: failure() && steps.compare.outputs.regression == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/issues" \
+            -f title="AI eval: top-1 accuracy dropped ($(date -u +%F))" \
+            -f body="The weekly evaluation dropped more than 5 points below the baseline. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            -f "labels[]=type: bug" -f "labels[]=area: ai"
+      - name: Server log on failure
+        if: failure()
+        run: docker logs bachyl 2>&1 | tail -100
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ai-eval-${{ env.EVAL_MODE }}
+          path: eval-out/
+          retention-days: 90

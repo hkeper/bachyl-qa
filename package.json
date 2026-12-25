@@ -14,6 +14,7 @@
     "test:api": "playwright test --project=api",
     "test:unit": "playwright test --project=ai-eval",
     "eval": "node src/ai-eval/run.ts",
+    "eval:compare": "node src/ai-eval/compare.ts",
     "test:web": "playwright test --project=web-chromium",
     "test:web:all": "playwright test --project=web-chromium --project=web-firefox --project=web-webkit --project=web-mobile",
     "report": "playwright show-report",
